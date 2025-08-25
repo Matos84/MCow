@@ -1,0 +1,29 @@
+cow_behavior:
+  # הגדרות תנועה רנדומלית
+  movement:
+    max_linear_speed: 2.0      # מהירות מקסימלית (m/s)
+    max_angular_speed: 1.0     # מהירות זוויתית מקסימלית (rad/s)
+    min_move_time: 2.0         # זמן מינימלי לתנועה (שניות)
+    max_move_time: 5.0         # זמן מקסימלי לתנועה (שניות)
+    stop_probability: 0.2      # הסתברות לעצירה
+    turn_probability: 0.3      # הסתברות לפנייה
+    
+  # הגבלות מרחביות (גבולות הרפת)
+  boundaries:
+    min_x: -9.0
+    max_x: 9.0
+    min_y: -9.0
+    max_y: 9.0
+    
+  # הגדרות התנהגות
+  behavior:
+    wander_radius: 3.0         # רדיוס נדידה
+    rest_duration_min: 5.0     # זמן מנוחה מינימלי
+    rest_duration_max: 15.0    # זמן מנוחה מקסימלי
+    feeding_duration: 10.0     # זמן האכלה
+    
+  # נקודות עניין ברפת
+  points_of_interest:
+    water_trough: [-5.0, -5.0]
+    hay_bale: [5.0, 5.0]
+    feeding_area: [0.0, 8.0]

@@ -1,0 +1,118 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="cow">
+  
+  <!-- הגדרת פרמטרים -->
+  <xacro:property name="cow_length" value="2.5" />
+  <xacro:property name="cow_width" value="1.0" />
+  <xacro:property name="cow_height" value="1.7" />
+  <xacro:property name="cow_mass" value="500.0" />
+  
+  <!-- חומרים וצבעים -->
+  <material name="cow_white">
+    <color rgba="0.9 0.9 0.9 1.0"/>
+  </material>
+  
+  <material name="cow_black">
+    <color rgba="0.1 0.1 0.1 1.0"/>
+  </material>
+  
+  <!-- קישור בסיס -->
+  <link name="base_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <capsule radius="${cow_width/2}" length="${cow_length}"/>
+      </geometry>
+      <material name="cow_white"/>
+    </visual>
+    
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <capsule radius="${cow_width/2}" length="${cow_length}"/>
+      </geometry>
+    </collision>
+    
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="${cow_mass}"/>
+      <inertia ixx="${cow_mass*(3*pow(cow_width/2,2)+pow(cow_length,2))/12}" 
+               iyy="${cow_mass*(3*pow(cow_width/2,2)+pow(cow_length,2))/12}" 
+               izz="${cow_mass*pow(cow_width/2,2)/2}" 
+               ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+  </link>
+  
+  <!-- רגליים (קישורים קוסמטיים) -->
+  <xacro:macro name="leg" params="name x y z">
+    <link name="${name}">
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <cylinder radius="0.08" length="0.6"/>
+        </geometry>
+        <material name="cow_black"/>
+      </visual>
+    </link>
+    
+    <joint name="${name}_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="${name}"/>
+      <origin xyz="${x} ${y} ${z}" rpy="0 0 0"/>
+    </joint>
+  </xacro:macro>
+  
+  <!-- יצירת 4 רגליים -->
+  <xacro:leg name="front_left_leg" x="0.8" y="0.3" z="-0.85"/>
+  <xacro:leg name="front_right_leg" x="0.8" y="-0.3" z="-0.85"/>
+  <xacro:leg name="back_left_leg" x="-0.8" y="0.3" z="-0.85"/>
+  <xacro:leg name="back_right_leg" x="-0.8" y="-0.3" z="-0.85"/>
+  
+  <!-- ראש -->
+  <link name="head">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.4 0.3 0.3"/>
+      </geometry>
+      <material name="cow_white"/>
+    </visual>
+  </link>
+  
+  <joint name="head_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="head"/>
+    <origin xyz="1.4 0 0.2" rpy="0 0 0"/>
+  </joint>
+  
+  <!-- זנב -->
+  <link name="tail">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.02" length="0.5"/>
+      </geometry>
+      <material name="cow_black"/>
+    </visual>
+  </link>
+  
+  <joint name="tail_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="tail"/>
+    <origin xyz="-1.2 0 0" rpy="0 0.5 0"/>
+  </joint>
+  
+  <!-- Gazebo plugins -->
+  <gazebo>
+    <plugin name="gazebo_ros_control" filename="libgazebo_ros_control.so">
+      <robotNamespace>/cow</robotNamespace>
+    </plugin>
+  </gazebo>
+  
+  <gazebo reference="base_link">
+    <material>Gazebo/White</material>
+    <mu1>0.3</mu1>
+    <mu2>0.3</mu2>
+  </gazebo>
+
+</robot>
