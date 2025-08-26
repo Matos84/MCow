@@ -1,6 +1,6 @@
 import os
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, ExecuteProcess
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
 from launch_ros.actions import Node
@@ -10,7 +10,7 @@ def generate_launch_description():
     # הגדרת נתיבים
     pkg_name = 'cow_simulation'
     pkg_share = FindPackageShare(package=pkg_name).find(pkg_name)
-    urdf_path = PathJoinSubstitution([pkg_share, 'urdf', 'cow.urdf'])
+    urdf_path = os.path.join(pkg_share, 'urdf', 'cow.urdf')
     
     # ארגומנטים
     use_sim_time_arg = DeclareLaunchArgument(
@@ -54,6 +54,10 @@ def generate_launch_description():
         ])
     )
     
+    # קריאת URDF
+    with open(urdf_path, 'r') as infp:
+        robot_desc = infp.read()
+    
     # Robot State Publisher
     robot_state_publisher = Node(
         package='robot_state_publisher',
@@ -61,7 +65,7 @@ def generate_launch_description():
         name='robot_state_publisher',
         parameters=[{
             'use_sim_time': LaunchConfiguration('use_sim_time'),
-            'robot_description': urdf_path
+            'robot_description': robot_desc
         }],
         output='screen'
     )
@@ -76,17 +80,14 @@ def generate_launch_description():
         }]
     )
     
-    # Spawn Robot
-    spawn_entity = Node(
-        package='gazebo_ros',
-        executable='spawn_entity.py',
-        arguments=[
-            '-topic', '/robot_description',
-            '-entity', LaunchConfiguration('robot_name'),
-            '-x', LaunchConfiguration('spawn_x'),
-            '-y', LaunchConfiguration('spawn_y'),
-            '-z', LaunchConfiguration('spawn_z')
-        ],
+    # Spawn Robot ב-Gazebo Harmonic
+    spawn_entity = ExecuteProcess(
+        cmd=['ros2', 'run', 'ros_gz_sim', 'create',
+             '-topic', '/robot_description',
+             '-name', LaunchConfiguration('robot_name'),
+             '-x', LaunchConfiguration('spawn_x'),
+             '-y', LaunchConfiguration('spawn_y'),
+             '-z', LaunchConfiguration('spawn_z')],
         output='screen'
     )
     
